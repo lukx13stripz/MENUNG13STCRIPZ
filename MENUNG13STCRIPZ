@@ -1,0 +1,324 @@
+--[[
+    13ST CRIPZ MENU - VERSION 2.5.0
+    Custom UI Built from Scratch (No Library)
+    Features: Draggable Main Frame, Dark/Purple Theme, Toggle Animation Base
+--]]
+
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "13ST_Cripz_Menu"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Protect UI if executor supports it
+if syn and syn.protect_gui then
+    syn.protect_gui(ScreenGui)
+    ScreenGui.Parent = game:GetService("CoreGui")
+elseif gethui then
+    ScreenGui.Parent = gethui()
+else
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+-- ====================================================================
+-- DRAGGABLE FUNCTION
+-- ====================================================================
+local function makeDraggable(frame)
+    local dragging, dragInput, dragStart, startPos
+
+    local function update(input)
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            update(input)
+        end
+    end)
+end
+
+-- ====================================================================
+-- MAIN FRAME & LAYOUT
+-- ====================================================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 750, 0, 500)
+MainFrame.Position = UDim2.new(0.5, -375, 0.5, -250)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 12, 22) -- Deep dark background
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(50, 30, 80) -- Purple Border Accent
+MainStroke.Thickness = 1.5
+MainStroke.Parent = MainFrame
+
+makeDraggable(MainFrame)
+
+-- TOP HEADER
+local TopHeader = Instance.new("Frame")
+TopHeader.Name = "TopHeader"
+TopHeader.Size = UDim2.new(1, 0, 0, 50)
+TopHeader.BackgroundTransparency = 1
+TopHeader.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 200, 1, 0)
+Title.Position = UDim2.new(0, 20, 0, 0)
+Title.Text = "13ST CRIPZ <font color='rgb(160, 80, 255)'>MENU</font>"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.RichText = true
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.BackgroundTransparency = 1
+Title.Parent = TopHeader
+
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(0, 150, 1, 0)
+StatusLabel.Position = UDim2.new(0, 220, 0, 0)
+StatusLabel.Text = "WELCOME, USER\n<font color='rgb(80, 220, 100)'>Status: Ready</font>"
+StatusLabel.Font = Enum.Font.GothamSemibold
+StatusLabel.TextSize = 12
+StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+StatusLabel.RichText = true
+StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Parent = TopHeader
+
+-- CLOSE BUTTON
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -40, 0, 10)
+CloseBtn.Text = "X"
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+CloseBtn.TextSize = 16
+CloseBtn.BackgroundColor3 = Color3.fromRGB(25, 20, 35)
+CloseBtn.Parent = TopHeader
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- ====================================================================
+-- SIDEBAR NAVIGATION
+-- ====================================================================
+local Sidebar = Instance.new("Frame")
+Sidebar.Name = "Sidebar"
+Sidebar.Size = UDim2.new(0, 180, 1, -70)
+Sidebar.Position = UDim2.new(0, 15, 0, 55)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22, 18, 32)
+Sidebar.Parent = MainFrame
+
+local SidebarCorner = Instance.new("UICorner")
+SidebarCorner.CornerRadius = UDim.new(0, 8)
+SidebarCorner.Parent = Sidebar
+
+local SidebarList = Instance.new("UIListLayout")
+SidebarList.Padding = UDim.new(0, 5)
+SidebarList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SidebarList.SortOrder = Enum.SortOrder.LayoutOrder
+SidebarList.Parent = Sidebar
+
+local SidebarPadding = Instance.new("UIPadding")
+SidebarPadding.PaddingTop = UDim.new(0, 10)
+SidebarPadding.Parent = Sidebar
+
+-- ====================================================================
+-- CONTAINER FOR TABS
+-- ====================================================================
+local Container = Instance.new("Frame")
+Container.Name = "Container"
+Container.Size = UDim2.new(1, -220, 1, -70)
+Container.Position = UDim2.new(0, 205, 0, 55)
+Container.BackgroundTransparency = 1
+Container.Parent = MainFrame
+
+-- ====================================================================
+-- UI BUILDER FUNCTIONS (Tabs & Elements)
+-- ====================================================================
+local Tabs = {}
+local FirstTab = true
+
+local function CreateTab(name)
+    local TabButton = Instance.new("TextButton")
+    TabButton.Size = UDim2.new(0, 160, 0, 35)
+    TabButton.Text = "  " .. name:upper()
+    TabButton.Font = Enum.Font.GothamSemibold
+    TabButton.TextSize = 14
+    TabButton.TextColor3 = FirstTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(150, 150, 150)
+    TabButton.BackgroundColor3 = FirstTab and Color3.fromRGB(55, 25, 95) or Color3.fromRGB(28, 24, 40)
+    TabButton.TextXAlignment = Enum.TextXAlignment.Left
+    TabButton.Parent = Sidebar
+
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 6)
+    ButtonCorner.Parent = TabButton
+
+    local TabPage = Instance.new("ScrollingFrame")
+    TabPage.Size = UDim2.new(1, 0, 1, 0)
+    TabPage.BackgroundTransparency = 1
+    TabPage.ScrollBarThickness = 4
+    TabPage.ScrollBarImageColor3 = Color3.fromRGB(80, 40, 140)
+    TabPage.Visible = FirstTab
+    TabPage.Parent = Container
+
+    local Grid = Instance.new("UIGridLayout")
+    Grid.CellSize = UDim2.new(0, 255, 0, 60)
+    Grid.CellPadding = UDim2.new(0, 15, 0, 15)
+    Grid.SortOrder = Enum.SortOrder.LayoutOrder
+    Grid.Parent = TabPage
+
+    TabButton.MouseButton1Click:Connect(function()
+        for _, v in pairs(Container:GetChildren()) do
+            if v:IsA("ScrollingFrame") then v.Visible = false end
+        end
+        for _, v in pairs(Sidebar:GetChildren()) do
+            if v:IsA("TextButton") then
+                v.BackgroundColor3 = Color3.fromRGB(28, 24, 40)
+                v.TextColor3 = Color3.fromRGB(150, 150, 150)
+            end
+        end
+        TabPage.Visible = true
+        TabButton.BackgroundColor3 = Color3.fromRGB(55, 25, 95)
+        TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    end)
+
+    FirstTab = false
+    return TabPage
+end
+
+local function CreateToggle(parent, title, desc, callback)
+    local ToggleFrame = Instance.new("Frame")
+    ToggleFrame.BackgroundColor3 = Color3.fromRGB(24, 20, 36)
+    ToggleFrame.Parent = parent
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 8)
+    Corner.Parent = ToggleFrame
+
+    local tLabel = Instance.new("TextLabel")
+    tLabel.Size = UDim2.new(1, -60, 0, 20)
+    tLabel.Position = UDim2.new(0, 15, 0, 10)
+    tLabel.Text = title
+    tLabel.Font = Enum.Font.GothamBold
+    tLabel.TextSize = 14
+    tLabel.TextColor3 = Color3.fromRGB(240, 240, 240)
+    tLabel.TextXAlignment = Enum.TextXAlignment.Left
+    tLabel.BackgroundTransparency = 1
+    tLabel.Parent = ToggleFrame
+
+    local dLabel = Instance.new("TextLabel")
+    dLabel.Size = UDim2.new(1, -60, 0, 15)
+    dLabel.Position = UDim2.new(0, 15, 0, 30)
+    dLabel.Text = desc
+    dLabel.Font = Enum.Font.Gotham
+    dLabel.TextSize = 11
+    dLabel.TextColor3 = Color3.fromRGB(130, 130, 140)
+    dLabel.TextXAlignment = Enum.TextXAlignment.Left
+    dLabel.BackgroundTransparency = 1
+    dLabel.Parent = ToggleFrame
+
+    -- Switch Background
+    local Switch = Instance.new("TextButton")
+    Switch.Size = UDim2.new(0, 40, 0, 22)
+    Switch.Position = UDim2.new(1, -55, 0, 19)
+    Switch.BackgroundColor3 = Color3.fromRGB(45, 40, 60)
+    Switch.Text = ""
+    Switch.Parent = ToggleFrame
+
+    local SCorner = Instance.new("UICorner")
+    SCorner.CornerRadius = UDim.new(1, 0)
+    SCorner.Parent = Switch
+
+    -- Switch Circle
+    local Circle = Instance.new("Frame")
+    Circle.Size = UDim2.new(0, 16, 0, 16)
+    Circle.Position = UDim2.new(0, 3, 0, 3)
+    Circle.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+    Circle.Parent = Switch
+
+    local CCorner = Instance.new("UICorner")
+    CCorner.CornerRadius = UDim.new(1, 0)
+    CCorner.Parent = Circle
+
+    local enabled = false
+    Switch.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        local targetPos = enabled and UDim2.new(1, -19, 0, 3) or UDim2.new(0, 3, 0, 3)
+        local targetColor = enabled and Color3.fromRGB(140, 60, 255) or Color3.fromRGB(45, 40, 60)
+        
+        TweenService:Create(Circle, TweenInfo.new(0.2), {Position = targetPos}):Play()
+        TweenService:Create(Switch, TweenInfo.new(0.2), {BackgroundColor3 = targetColor}):Play()
+        
+        pcall(callback, enabled)
+    end)
+end
+
+-- ====================================================================
+-- POPULATING TABS (Based on your Menu Layout)
+-- ====================================================================
+local MainTab = CreateTab("Main")
+local PlayerTab = CreateTab("Player")
+local VisualTab = CreateTab("Visual")
+local TeleportTab = CreateTab("Teleport")
+
+-- Adding the Toggles as shown in your image
+CreateToggle(MainTab, "INFINITY JUMP", "Jump without limits", function(state)
+    -- Insert code for Infinite Jump here
+end)
+
+CreateToggle(MainTab, "NOCLIP", "Walk through walls", function(state)
+    -- Insert code for Noclip here
+end)
+
+CreateToggle(MainTab, "GOD MODE", "You can't be damaged", function(state)
+    -- Insert code for God Mode here
+end)
+
+CreateToggle(MainTab, "FLY", "Fly anywhere", function(state)
+    -- Insert code for Fly here
+end)
+
+CreateToggle(MainTab, "ESP", "See players through walls", function(state)
+    -- Insert code for ESP here
+end)
+
+CreateToggle(MainTab, "AUTO FARM", "Farm automatically", function(state)
+    -- Insert code for Auto Farm here
+end)
